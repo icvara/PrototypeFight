@@ -14,6 +14,13 @@ var cam: Camera3D
 var lock_marker: MeshInstance3D
 var recenter_time := 0.0
 var recenter_yaw := 0.0
+var manual_idle := 99.0  # seconds since the last manual camera input (mouse / stick / keys)
+
+# Auto-follow (Settings.camera_auto_follow): while you move and leave the camera alone,
+# it swings gently behind you, so keyboard-only play rarely needs the camera keys.
+const FOLLOW_DELAY := 0.8      # wait this long after manual camera input
+const FOLLOW_RATE := 1.6       # how fast it swings behind (per second, eased)
+const FOLLOW_MAX_ANGLE := 2.4  # don't swing around when running toward the camera
 
 
 func _ready() -> void:
@@ -42,6 +49,8 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		if lock_target == null:
+			if event.relative.length() > 1.0:
+				manual_idle = 0.0
 			var inv := -1.0 if Settings.invert_y else 1.0
 			yaw -= event.relative.x * Settings.mouse_sensitivity
 			pitch -= event.relative.y * Settings.mouse_sensitivity * inv
@@ -97,6 +106,8 @@ func _process(delta: float) -> void:
 		var inv := -1.0 if Settings.invert_y else 1.0
 		yaw -= look.x * 2.6 * delta
 		pitch -= look.y * 1.8 * delta * inv
+		manual_idle = 0.0 if look.length() > 0.1 else manual_idle + delta
+		_auto_follow(delta)
 
 	if lock_target != null:
 		if not Settings.lock_on_enabled or not is_instance_valid(lock_target) or not lock_target.is_alive() \
@@ -127,6 +138,24 @@ func _process(delta: float) -> void:
 	else:
 		cam.h_offset = 0.0
 		cam.v_offset = 0.0
+
+
+func _auto_follow(delta: float) -> void:
+	if not Settings.camera_auto_follow or manual_idle < FOLLOW_DELAY or recenter_time > 0.0:
+		return
+	var v: Vector3 = target.velocity
+	var speed := Vector2(v.x, v.z).length()
+	if speed < 1.0:
+		return
+	var behind := atan2(-v.x, -v.z)
+	var diff := angle_difference(yaw, behind)
+	if absf(diff) > FOLLOW_MAX_ANGLE:
+		return  # running toward the camera: don't spin around
+	# faster when sprinting / rolling, eased in
+	var k := minf(1.0, FOLLOW_RATE * delta * clampf(speed / 4.6, 0.5, 1.5))
+	yaw += diff * k
+	# drift pitch back to a comfortable default too
+	pitch = lerpf(pitch, -0.35, minf(1.0, 0.8 * delta))
 
 
 func add_shake(amount: float) -> void:

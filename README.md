@@ -6,19 +6,21 @@ All art is procedural Y-axis billboard quads, so the project runs with no assets
 Open the folder in Godot and press **F5**.
 
 ## Controls
-| Action | Keyboard / Mouse | Gamepad |
-|---|---|---|
-| Move | WASD | Left stick |
-| Camera | Mouse | Right stick |
-| Light attack (3-hit combo; air slash while jumping) | LMB | RB |
-| Heavy attack | RMB | RT |
-| Dodge roll (i-frames) / backstep (chainable with fluid dodge) | tap Shift | tap B |
-| Sprint | hold Shift (or Ctrl) | hold B (or L3) |
-| Jump | Space | A |
-| Drink flask (+3 HP) | F | X |
-| Lock-on (enable in menu) / recenter camera | Q / MMB | R3 |
-| Menu | Esc | Start |
-| Restart | R | Back |
+| Action | Keyboard only | Mouse | Gamepad |
+|---|---|---|---|
+| Move | WASD | | Left stick |
+| Camera | U / O to turn, or the arrow keys (also tilt) | Mouse | Right stick |
+| Light attack (3-hit combo; air slash while jumping) | J | LMB | RB |
+| Heavy attack | K | RMB | RT |
+| Dodge roll (i-frames) / backstep (chainable with fluid dodge) | tap Shift or L | | tap B |
+| Sprint | hold Shift / L (or Ctrl) | | hold B (or L3) |
+| Jump | Space | | A |
+| Drink flask (+3 HP) | F | | X |
+| Lock-on (enable in menu) / recenter camera | Q or I | MMB | R3 |
+| Menu (navigate with arrows, Enter to select) | Esc | | Start |
+| Restart | R | | Back |
+
+The game is fully playable on keyboard alone. Your left hand moves, jumps, rolls and heals; your right hand rests on J K L for attacks and dodge, with U / O for the camera. The camera also swings behind you as you move ("Camera follows you" in the menu, on by default). So you mostly only need U / O or Q to look around or snap it behind you. The camera waits 0.8 s after you last turned it by hand, and it won't spin around when you run toward it.
 
 ## Reading monsters
 - While a monster winds up, **a ground marker fills in**. The hit lands when the marker is full. The sprite also glows with the attack's colour.

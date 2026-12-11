@@ -6,24 +6,26 @@ static func setup() -> void:
 	if InputMap.has_action("jump"):
 		return
 
-	_add("move_left"); _key("move_left", KEY_A); _key("move_left", KEY_LEFT); _joy_axis("move_left", JOY_AXIS_LEFT_X, -1.0)
-	_add("move_right"); _key("move_right", KEY_D); _key("move_right", KEY_RIGHT); _joy_axis("move_right", JOY_AXIS_LEFT_X, 1.0)
-	_add("move_forward"); _key("move_forward", KEY_W); _key("move_forward", KEY_UP); _joy_axis("move_forward", JOY_AXIS_LEFT_Y, -1.0)
-	_add("move_back"); _key("move_back", KEY_S); _key("move_back", KEY_DOWN); _joy_axis("move_back", JOY_AXIS_LEFT_Y, 1.0)
+	# Keyboard-only layout: left hand WASD + Space/Shift/F/Q, right hand J/K/L for actions
+	# and U/O (or the arrow keys) for the camera. Mouse and gamepad work alongside.
+	_add("move_left"); _key("move_left", KEY_A); _joy_axis("move_left", JOY_AXIS_LEFT_X, -1.0)
+	_add("move_right"); _key("move_right", KEY_D); _joy_axis("move_right", JOY_AXIS_LEFT_X, 1.0)
+	_add("move_forward"); _key("move_forward", KEY_W); _joy_axis("move_forward", JOY_AXIS_LEFT_Y, -1.0)
+	_add("move_back"); _key("move_back", KEY_S); _joy_axis("move_back", JOY_AXIS_LEFT_Y, 1.0)
 
-	_add("cam_left", 0.15); _joy_axis("cam_left", JOY_AXIS_RIGHT_X, -1.0)
-	_add("cam_right", 0.15); _joy_axis("cam_right", JOY_AXIS_RIGHT_X, 1.0)
-	_add("cam_up", 0.15); _joy_axis("cam_up", JOY_AXIS_RIGHT_Y, -1.0)
-	_add("cam_down", 0.15); _joy_axis("cam_down", JOY_AXIS_RIGHT_Y, 1.0)
+	_add("cam_left", 0.15); _key("cam_left", KEY_LEFT); _key("cam_left", KEY_U); _joy_axis("cam_left", JOY_AXIS_RIGHT_X, -1.0)
+	_add("cam_right", 0.15); _key("cam_right", KEY_RIGHT); _key("cam_right", KEY_O); _joy_axis("cam_right", JOY_AXIS_RIGHT_X, 1.0)
+	_add("cam_up", 0.15); _key("cam_up", KEY_UP); _joy_axis("cam_up", JOY_AXIS_RIGHT_Y, -1.0)
+	_add("cam_down", 0.15); _key("cam_down", KEY_DOWN); _joy_axis("cam_down", JOY_AXIS_RIGHT_Y, 1.0)
 
-	_add("attack_light"); _mouse("attack_light", MOUSE_BUTTON_LEFT); _joy_btn("attack_light", JOY_BUTTON_RIGHT_SHOULDER)
-	_add("attack_heavy"); _mouse("attack_heavy", MOUSE_BUTTON_RIGHT); _joy_axis("attack_heavy", JOY_AXIS_TRIGGER_RIGHT, 1.0)
+	_add("attack_light"); _key("attack_light", KEY_J); _mouse("attack_light", MOUSE_BUTTON_LEFT); _joy_btn("attack_light", JOY_BUTTON_RIGHT_SHOULDER)
+	_add("attack_heavy"); _key("attack_heavy", KEY_K); _mouse("attack_heavy", MOUSE_BUTTON_RIGHT); _joy_axis("attack_heavy", JOY_AXIS_TRIGGER_RIGHT, 1.0)
 	_add("jump"); _key("jump", KEY_SPACE); _joy_btn("jump", JOY_BUTTON_A)
 	# Souls-style: tap = dodge roll, hold = sprint (handled in player.gd)
-	_add("dodge"); _key("dodge", KEY_SHIFT); _joy_btn("dodge", JOY_BUTTON_B)
+	_add("dodge"); _key("dodge", KEY_SHIFT); _key("dodge", KEY_L); _joy_btn("dodge", JOY_BUTTON_B)
 	_add("sprint"); _key("sprint", KEY_CTRL); _joy_btn("sprint", JOY_BUTTON_LEFT_STICK)
 	_add("heal"); _key("heal", KEY_F); _joy_btn("heal", JOY_BUTTON_X)
-	_add("lock_on"); _key("lock_on", KEY_Q); _mouse("lock_on", MOUSE_BUTTON_MIDDLE); _joy_btn("lock_on", JOY_BUTTON_RIGHT_STICK)
+	_add("lock_on"); _key("lock_on", KEY_Q); _key("lock_on", KEY_I); _mouse("lock_on", MOUSE_BUTTON_MIDDLE); _joy_btn("lock_on", JOY_BUTTON_RIGHT_STICK)
 	_add("pause"); _key("pause", KEY_ESCAPE); _joy_btn("pause", JOY_BUTTON_START)
 	_add("restart"); _key("restart", KEY_R); _joy_btn("restart", JOY_BUTTON_BACK)
 

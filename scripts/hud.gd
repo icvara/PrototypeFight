@@ -4,10 +4,10 @@ extends CanvasLayer
 const Settings = preload("res://scripts/settings.gd")
 const EnemyScript = preload("res://scripts/enemy.gd")
 
-const HINT := "WASD / L-stick  move        Mouse / R-stick  camera\n" \
-	+ "LMB / RB  light attack (x3 combo, or air slash)        RMB / RT  heavy attack\n" \
-	+ "Shift / B  tap = dodge roll (i-frames), hold = sprint        Space / A  jump (clears slams & low lunges)\n" \
-	+ "F / X  drink flask        Q / MMB / R3  lock-on (enable in menu) or recenter camera\n" \
+const HINT := "WASD / L-stick  move        Mouse / U O / arrows / R-stick  camera\n" \
+	+ "J / LMB / RB  light attack (x3 combo, or air slash)        K / RMB / RT  heavy attack\n" \
+	+ "Shift / L / B  tap = dodge roll (i-frames), hold = sprint        Space / A  jump (clears slams & low lunges)\n" \
+	+ "F / X  drink flask        Q / I / MMB / R3  lock-on (enable in menu) or recenter camera\n" \
 	+ "Esc / Start  menu        R / Back  restart"
 
 var game
@@ -155,6 +155,12 @@ func _build_pause_menu(root: Control) -> void:
 	hs.button_pressed = Settings.hitstop_enabled
 	hs.toggled.connect(func(on: bool) -> void: Settings.hitstop_enabled = on)
 	vb.add_child(hs)
+
+	var follow := CheckBox.new()
+	follow.text = "Camera follows you (swings behind while you move)"
+	follow.button_pressed = Settings.camera_auto_follow
+	follow.toggled.connect(func(on: bool) -> void: Settings.camera_auto_follow = on)
+	vb.add_child(follow)
 
 	var resp := CheckBox.new()
 	resp.text = "Responsive controls (off = classic heavy souls-like timing)"
