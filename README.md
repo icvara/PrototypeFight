@@ -44,6 +44,17 @@ Open the folder in Godot and press **F5**.
   - 10 s pass without it landing or taking a hit.
 
   It then ignores that target for 6 s, so you can break off a fight by running away.
+- **Responsive controls are on by default** (menu checkbox; off = the classic, heavier souls-like timing):
+
+  | | Responsive | Classic |
+  |---|---|---|
+  | Attack recovery | 30% shorter | Full length |
+  | Leaving a swing early | Pushing the stick cancels the second half of the recovery | Only into a combo hit, a roll or a flask |
+  | Heavy attack windup | 0.30 s | 0.40 s |
+  | Aiming a swing | You can steer it with the stick during the windup | Locked once started |
+  | Hitstun | 0.25 s | 0.4 s |
+  | Flask | 0.7 s, heals at 0.4 s, slow walk | 1.0 s, heals at 0.55 s, crawl |
+
 - **Fluid dodge is on by default.** The roll starts as soon as you press the button (hold it to sprint afterwards), is shorter and faster, and you can steer it. From 0.2 s in, you can cancel it into another roll, an attack or a jump. Turn "Fluid dodge" off in the menu for the classic roll that fires when you release the button.
 - **Shadowcat** (uncommon, at least one per run): a dark rival swordcat that uses your exact numbers. It walks at 4.6, sprints at 7.4 when far away, and turns as fast as you. Its 3-hit combo and heavy have your attack frames, it has a jumping slash, and it uses the fluid dodge. The global difficulty multipliers don't apply to it, except for HP. When you start a swing near it, it has a 75% chance to roll away (with i-frames) and counter at once. It can chain dodges after 0.2 s, and it can cancel its recovery into a dodge after 35%, like you. It can't roll in the middle of its own attack, so the gap right after its combo is your opening.
 - **Friendly fire:** every monster attack also hurts other monsters: swipes, slams, dashes and orbs. Allies are monsters of the same species, and the AI tries not to hit them in four ways:

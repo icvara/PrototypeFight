@@ -12,6 +12,7 @@ static var fluid_dodge: bool = true  # fast chainable dodges on press; off = cla
 # --- Difficulty knobs (applied on top of species.gd data) ---
 static var enemy_hp_mult: float = 1.5        # 2 HP -> 3, 4 -> 6, 10 -> 15
 static var enemy_damage_mult: float = 1.5    # rounded up: 1 -> 2, 2 -> 3, 3 -> 5
+static var responsive_controls: bool = true  # snappier player: shorter recovery, move-cancel, less hitstun
 static var stealth_enabled: bool = true  # discretion mode: cover and tall grass hide you from unalerted monsters
 static var enemy_windup_mult: float = 0.6    # attack telegraph length (menu slider; lower = less time to react)
 static var enemy_recover_mult: float = 0.8   # shorter punish windows

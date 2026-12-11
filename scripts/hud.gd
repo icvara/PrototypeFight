@@ -156,6 +156,12 @@ func _build_pause_menu(root: Control) -> void:
 	hs.toggled.connect(func(on: bool) -> void: Settings.hitstop_enabled = on)
 	vb.add_child(hs)
 
+	var resp := CheckBox.new()
+	resp.text = "Responsive controls (off = classic heavy souls-like timing)"
+	resp.button_pressed = Settings.responsive_controls
+	resp.toggled.connect(func(on: bool) -> void: Settings.responsive_controls = on)
+	vb.add_child(resp)
+
 	var stealth := CheckBox.new()
 	stealth.text = "Discretion mode (cover and tall grass hide you until spotted)"
 	stealth.button_pressed = Settings.stealth_enabled

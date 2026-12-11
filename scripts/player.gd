@@ -168,7 +168,33 @@ func is_attacking() -> bool:
 
 ## True during an attack's windup: what dodging monsters react to.
 func is_attack_starting() -> bool:
-	return state == S.ATTACK and state_time < float(attack["windup"])
+	return state == S.ATTACK and state_time < _windup()
+
+
+# ---------------------------------------------------------------- responsive controls
+# Settings.responsive_controls (default on) trims the "commitment" that made the cat feel heavy.
+# Off = the classic, weightier souls-like timings.
+
+const R_RECOVER_MULT := 0.7      # attack recovery 30% shorter
+const R_HEAVY_WINDUP_MULT := 0.75
+const R_MOVE_CANCEL_AT := 0.5    # walk out of an attack's recovery after this fraction
+const R_HITSTUN := 0.25          # classic 0.4
+const R_HEAL_TIME := 0.7         # classic 1.0 (heal lands at 0.4 instead of 0.55)
+const R_HEAL_AT := 0.4
+const R_HEAL_MOVE := 2.5         # classic 1.5
+const R_WINDUP_STEER := 10.0     # turn rate toward the stick during a windup (classic: none)
+
+
+func _windup() -> float:
+	var w: float = attack["windup"]
+	if Settings.responsive_controls and attack_id == "heavy":
+		w *= R_HEAVY_WINDUP_MULT
+	return w
+
+
+func _recover() -> float:
+	var r: float = attack["recover"]
+	return r * R_RECOVER_MULT if Settings.responsive_controls else r
 
 
 func _physics_process(delta: float) -> void:
@@ -202,10 +228,13 @@ func _physics_process(delta: float) -> void:
 					_turn_toward(move_dir, 12.0, delta)
 
 		S.ATTACK:
-			var w: float = attack["windup"]
+			var w := _windup()
 			var a: float = attack["active"]
-			var r: float = attack["recover"]
+			var r := _recover()
 			var t := state_time
+			# Responsive: steer the swing with the stick during its windup (no lock-on).
+			if Settings.responsive_controls and t < w and move_dir.length() > 0.2 and _lock_target() == null:
+				_turn_toward(move_dir, R_WINDUP_STEER, delta)
 			if attack_id == "air" and not is_on_floor():
 				hvel = Vector3(velocity.x, 0, velocity.z)  # air slash keeps momentum
 			elif t < w + a:
@@ -224,6 +253,10 @@ func _physics_process(delta: float) -> void:
 				else:
 					_set_state(S.FREE)
 					_consume_buffer(move_dir)
+			# Responsive: just walking away cancels the second half of the recovery.
+			elif Settings.responsive_controls and t >= w + a + r * R_MOVE_CANCEL_AT \
+					and move_dir.length() > 0.3 and is_on_floor():
+				_set_state(S.FREE)
 			if state == S.ATTACK and state_time >= w + a + r:
 				_set_state(S.FREE)
 
@@ -255,17 +288,18 @@ func _physics_process(delta: float) -> void:
 		S.HITSTUN:
 			hvel = knock
 			knock = knock.move_toward(Vector3.ZERO, 20.0 * delta)
-			if state_time >= 0.4:
+			if state_time >= (R_HITSTUN if Settings.responsive_controls else 0.4):
 				_set_state(S.FREE)
 
 		S.HEAL:
-			hvel = move_dir * 1.5
-			if not healed and state_time >= 0.55:
+			var resp := Settings.responsive_controls
+			hvel = move_dir * (R_HEAL_MOVE if resp else 1.5)
+			if not healed and state_time >= (R_HEAL_AT if resp else 0.55):
 				healed = true
 				hp = mini(max_hp, hp + FLASK_HEAL)
 				flash_time = 0.25
 				flash_color = Color(0.7, 1.8, 0.8)
-			if state_time >= 1.0:
+			if state_time >= (R_HEAL_TIME if resp else 1.0):
 				_set_state(S.FREE)
 
 		S.DEAD:
@@ -544,8 +578,7 @@ func _update_visuals(delta: float) -> void:
 	var lean := 0.0
 	match state:
 		S.ATTACK:
-			var w: float = attack["windup"]
-			if state_time < w:
+			if state_time < _windup():
 				sc = Vector3(1.1, 0.9, 1)
 				lean = -0.1
 			else:

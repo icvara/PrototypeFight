@@ -305,6 +305,10 @@ func _add_grass() -> void:
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	mat.roughness = 1.0
+	# Fade tufts out right in front of the camera so they never wall off the view.
+	mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+	mat.distance_fade_min_distance = 1.2
+	mat.distance_fade_max_distance = 3.0
 	var quad := QuadMesh.new()
 	quad.size = Vector2(1.0, GRASS_HEIGHT)
 	quad.center_offset = Vector3(0, GRASS_HEIGHT * 0.5, 0)
