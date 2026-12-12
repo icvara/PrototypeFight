@@ -9,18 +9,21 @@ Open the folder in Godot and press **F5**.
 | Action | Keyboard only | Mouse | Gamepad |
 |---|---|---|---|
 | Move | WASD | | Left stick |
-| Camera | U / O to turn, or the arrow keys (also tilt) | Mouse | Right stick |
+| Turn camera (fixed view: 45° steps) | Q / E, or the left/right arrows | | Flick right stick |
+| Free camera only | U / O or the arrows (up/down tilt) | Mouse | Right stick |
 | Light attack (3-hit combo; air slash while jumping) | J | LMB | RB |
 | Heavy attack | K | RMB | RT |
 | Dodge roll (i-frames) / backstep (chainable with fluid dodge) | tap Shift or L | | tap B |
 | Sprint | hold Shift / L (or Ctrl) | | hold B (or L3) |
 | Jump | Space | | A |
 | Drink flask (+3 HP) | F | | X |
-| Lock-on (enable in menu) / recenter camera | Q or I | MMB | R3 |
+| Lock-on (enable in menu) / recenter camera | I or Tab | MMB | R3 |
 | Menu (navigate with arrows, Enter to select) | Esc | | Start |
 | Restart | R | | Back |
 
-The game is fully playable on keyboard alone. Your left hand moves, jumps, rolls and heals; your right hand rests on J K L for attacks and dodge, with U / O for the camera. The camera also swings behind you as you move ("Camera follows you" in the menu, on by default). So you mostly only need U / O or Q to look around or snap it behind you. The camera waits 0.8 s after you last turned it by hand, and it won't spin around when you run toward it.
+**Camera style** (menu): the default is a **fixed 45° camera**. It looks down from a set angle about 14 m away and just follows you, like a 2D action game. Press **Q / E** (or the left/right arrows, or flick the right stick) to turn the view 45° at a time. W is always up on screen. Lock-on still aims your attacks at the target without turning the view. Untick it for the free orbit camera described below.
+
+The game is fully playable on keyboard alone. Your left hand moves, jumps, rolls and heals, with Q / E to turn the view. Your right hand rests on J K L for attacks and dodge. In the free camera, the camera also swings behind you as you move ("Camera swings behind you" in the menu, on by default), and U / O turn it by hand. The camera waits 0.8 s after you last turned it by hand, and it won't spin around when you run toward it.
 
 ## Reading monsters
 - While a monster winds up, **a ground marker fills in**. The hit lands when the marker is full. The sprite also glows with the attack's colour.

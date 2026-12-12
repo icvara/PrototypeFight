@@ -12,6 +12,7 @@ static var fluid_dodge: bool = true  # fast chainable dodges on press; off = cla
 # --- Difficulty knobs (applied on top of species.gd data) ---
 static var enemy_hp_mult: float = 1.5        # 2 HP -> 3, 4 -> 6, 10 -> 15
 static var enemy_damage_mult: float = 1.5    # rounded up: 1 -> 2, 2 -> 3, 3 -> 5
+static var fixed_camera: bool = true         # 2D-style fixed 45-degree view that follows you (off = free orbit camera)
 static var camera_auto_follow: bool = true   # camera swings behind you while you move (great for keyboard-only)
 static var responsive_controls: bool = true  # snappier player: shorter recovery, move-cancel, less hitstun
 static var stealth_enabled: bool = true  # discretion mode: cover and tall grass hide you from unalerted monsters

@@ -14,6 +14,8 @@ var cam: Camera3D
 var lock_marker: MeshInstance3D
 var recenter_time := 0.0
 var recenter_yaw := 0.0
+var fixed_yaw := 0.0     # target angle of the fixed camera (multiple of FIXED_STEP)
+var stick_flicked := false
 var manual_idle := 99.0  # seconds since the last manual camera input (mouse / stick / keys)
 
 # Auto-follow (Settings.camera_auto_follow): while you move and leave the camera alone,
@@ -21,6 +23,16 @@ var manual_idle := 99.0  # seconds since the last manual camera input (mouse / s
 const FOLLOW_DELAY := 0.8      # wait this long after manual camera input
 const FOLLOW_RATE := 1.6       # how fast it swings behind (per second, eased)
 const FOLLOW_MAX_ANGLE := 2.4  # don't swing around when running toward the camera
+
+# Fixed camera (Settings.fixed_camera): 2D-style view from a set 45-degree angle that just
+# follows the player. No rotation, so W is always "up" on screen.
+const FIXED_PITCH := -0.785    # 45 degrees down
+const FIXED_DIST := 14.0
+const FIXED_STEP := PI / 4.0   # Q/E (arrows, right stick flick) turn the view in 45-degree steps
+const FIXED_TURN_RATE := 9.0
+const FIXED_FOV := 50.0
+const FREE_DIST := 5.5
+const FREE_FOV := 70.0
 
 
 func _ready() -> void:
@@ -41,6 +53,11 @@ func _ready() -> void:
 	lock_marker.visible = false
 	add_child(lock_marker)
 
+	if Settings.fixed_camera:  # start in place, no zoom-in animation
+		spring.spring_length = FIXED_DIST
+		cam.fov = FIXED_FOV
+		yaw = fixed_yaw
+		pitch = FIXED_PITCH
 	if target != null:
 		global_position = target.global_position + Vector3(0, 1.5, 0)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -48,7 +65,7 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		if lock_target == null:
+		if lock_target == null and not Settings.fixed_camera:
 			if event.relative.length() > 1.0:
 				manual_idle = 0.0
 			var inv := -1.0 if Settings.invert_y else 1.0
@@ -58,6 +75,26 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if event.is_action_pressed("lock_on"):
 		_toggle_lock()
+	# Q / E: turn the view a step (fixed camera) or snap it 45 degrees (free camera).
+	if event.is_action_pressed("cam_turn_left"):
+		_turn_step(1.0)
+	elif event.is_action_pressed("cam_turn_right"):
+		_turn_step(-1.0)
+	# In the fixed view, the arrow keys turn it in steps too.
+	elif Settings.fixed_camera and event is InputEventKey and event.pressed and not event.echo:
+		if event.is_action("cam_left"):
+			_turn_step(1.0)
+		elif event.is_action("cam_right"):
+			_turn_step(-1.0)
+
+
+func _turn_step(dir: float) -> void:
+	if Settings.fixed_camera:
+		fixed_yaw = wrapf(fixed_yaw + dir * FIXED_STEP, -PI, PI)
+	elif lock_target == null:
+		recenter_yaw = yaw + dir * FIXED_STEP
+		recenter_time = 0.25
+		manual_idle = 0.0
 
 
 func _toggle_lock() -> void:
@@ -66,7 +103,7 @@ func _toggle_lock() -> void:
 		return
 	if Settings.lock_on_enabled:
 		lock_target = _find_target()
-	if lock_target == null and target != null:
+	if lock_target == null and target != null and not Settings.fixed_camera:
 		# No lock: recenter camera behind the player (classic souls behaviour).
 		var f: Vector3 = target.facing
 		recenter_yaw = atan2(-f.x, -f.z)
@@ -101,8 +138,24 @@ func _process(delta: float) -> void:
 	if target == null or not is_instance_valid(target):
 		return
 
+	var fixed: bool = Settings.fixed_camera
+	var zoom_k := minf(1.0, 6.0 * delta)
+	spring.spring_length = lerpf(spring.spring_length, FIXED_DIST if fixed else FREE_DIST, zoom_k)
+	cam.fov = lerpf(cam.fov, FIXED_FOV if fixed else FREE_FOV, zoom_k)
+
 	var look := Input.get_vector("cam_left", "cam_right", "cam_up", "cam_down")
-	if lock_target == null:
+	if fixed:
+		# gamepad: flick the right stick left/right to turn a step
+		var sx := Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)  # stick only: arrow keys step via _unhandled_input
+		if absf(sx) > 0.7:
+			if not stick_flicked:
+				stick_flicked = true
+				_turn_step(-signf(sx))
+		elif absf(sx) < 0.3:
+			stick_flicked = false
+		yaw = lerp_angle(yaw, fixed_yaw, minf(1.0, FIXED_TURN_RATE * delta))
+		pitch = lerpf(pitch, FIXED_PITCH, zoom_k)
+	elif lock_target == null:
 		var inv := -1.0 if Settings.invert_y else 1.0
 		yaw -= look.x * 2.6 * delta
 		pitch -= look.y * 1.8 * delta * inv
@@ -115,9 +168,10 @@ func _process(delta: float) -> void:
 			lock_target = null
 
 	if lock_target != null:
-		var d: Vector3 = lock_target.global_position - global_position
-		yaw = lerp_angle(yaw, atan2(-d.x, -d.z), minf(1.0, 8.0 * delta))
-		pitch = lerpf(pitch, -0.4, minf(1.0, 4.0 * delta))
+		if not fixed:  # fixed view keeps its angle; lock-on just aims the player
+			var d: Vector3 = lock_target.global_position - global_position
+			yaw = lerp_angle(yaw, atan2(-d.x, -d.z), minf(1.0, 8.0 * delta))
+			pitch = lerpf(pitch, -0.4, minf(1.0, 4.0 * delta))
 		lock_marker.visible = true
 		lock_marker.global_position = lock_target.global_position + Vector3(0, lock_target.height * 0.55 + lock_target.hover, 0)
 	else:
@@ -127,7 +181,8 @@ func _process(delta: float) -> void:
 		recenter_time -= delta
 		yaw = lerp_angle(yaw, recenter_yaw, minf(1.0, 14.0 * delta))
 
-	pitch = clampf(pitch, -1.2, 0.4)
+	if not fixed:
+		pitch = clampf(pitch, -1.2, 0.4)
 	global_position = global_position.lerp(target.global_position + Vector3(0, 1.5, 0), minf(1.0, 12.0 * delta))
 	rotation = Vector3(pitch, yaw, 0)
 

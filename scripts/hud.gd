@@ -4,11 +4,11 @@ extends CanvasLayer
 const Settings = preload("res://scripts/settings.gd")
 const EnemyScript = preload("res://scripts/enemy.gd")
 
-const HINT := "WASD / L-stick  move        Mouse / U O / arrows / R-stick  camera\n" \
+const HINT := "WASD / L-stick  move        Q E / arrows / R-stick flick  turn camera (mouse / U O in free camera)\n" \
 	+ "J / LMB / RB  light attack (x3 combo, or air slash)        K / RMB / RT  heavy attack\n" \
 	+ "Shift / L / B  tap = dodge roll (i-frames), hold = sprint        Space / A  jump (clears slams & low lunges)\n" \
-	+ "F / X  drink flask        Q / I / MMB / R3  lock-on (enable in menu) or recenter camera\n" \
-	+ "Esc / Start  menu        R / Back  restart"
+	+ "F / X  drink flask        I / Tab / MMB / R3  lock-on (enable in menu) or recenter camera\n" \
+	+ "Esc / Start  menu (camera style: fixed 45° or free)        R / Back  restart"
 
 var game
 var player
@@ -156,8 +156,14 @@ func _build_pause_menu(root: Control) -> void:
 	hs.toggled.connect(func(on: bool) -> void: Settings.hitstop_enabled = on)
 	vb.add_child(hs)
 
+	var fixedcam := CheckBox.new()
+	fixedcam.text = "Fixed 45° camera (2D-style; off = free orbit camera)"
+	fixedcam.button_pressed = Settings.fixed_camera
+	fixedcam.toggled.connect(func(on: bool) -> void: Settings.fixed_camera = on)
+	vb.add_child(fixedcam)
+
 	var follow := CheckBox.new()
-	follow.text = "Camera follows you (swings behind while you move)"
+	follow.text = "Camera swings behind you (free camera only)"
 	follow.button_pressed = Settings.camera_auto_follow
 	follow.toggled.connect(func(on: bool) -> void: Settings.camera_auto_follow = on)
 	vb.add_child(follow)

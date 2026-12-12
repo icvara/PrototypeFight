@@ -25,7 +25,9 @@ static func setup() -> void:
 	_add("dodge"); _key("dodge", KEY_SHIFT); _key("dodge", KEY_L); _joy_btn("dodge", JOY_BUTTON_B)
 	_add("sprint"); _key("sprint", KEY_CTRL); _joy_btn("sprint", JOY_BUTTON_LEFT_STICK)
 	_add("heal"); _key("heal", KEY_F); _joy_btn("heal", JOY_BUTTON_X)
-	_add("lock_on"); _key("lock_on", KEY_Q); _key("lock_on", KEY_I); _mouse("lock_on", MOUSE_BUTTON_MIDDLE); _joy_btn("lock_on", JOY_BUTTON_RIGHT_STICK)
+	_add("cam_turn_left"); _key("cam_turn_left", KEY_Q)
+	_add("cam_turn_right"); _key("cam_turn_right", KEY_E)
+	_add("lock_on"); _key("lock_on", KEY_I); _key("lock_on", KEY_TAB); _mouse("lock_on", MOUSE_BUTTON_MIDDLE); _joy_btn("lock_on", JOY_BUTTON_RIGHT_STICK)
 	_add("pause"); _key("pause", KEY_ESCAPE); _joy_btn("pause", JOY_BUTTON_START)
 	_add("restart"); _key("restart", KEY_R); _joy_btn("restart", JOY_BUTTON_BACK)
 
